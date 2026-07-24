@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Dashboard — My Finance</title>
+<link rel="stylesheet" href="../css/variables.css" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/components.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="../css/dashboard.css" />
+<link rel="stylesheet" href="../css/nav.css" />
+<!-- Chart.js is intentionally NOT loaded here. It's fetched lazily by
+     dashboard.js right before the first chart is drawn (see ensureChartJs()),
+     so the KPI cards, lists and Expense Summary never wait on a 3rd-party
+     script to paint. This is the main fix behind the "slow startup" issue —
+     a synchronous <script src> here would block HTML parsing until the CDN
+     resource downloaded. -->
+</head>
+<body>
+<div class="app-shell dashboard-page">
+  <nav id="appNav"></nav>
+  <main class="app-main">
+    <div class="container-centered">
+
+      <!-- Header: greeting + month/owner controls + quick action -->
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-header__greeting" id="greetingText">Good Morning</h1>
+          <p class="dash-header__subtitle" id="dashSubtitle">Here's your financial overview</p>
+        </div>
+        <div class="dash-header__controls">
+          <div class="month-selector">
+<button id="prevMonthBtn" aria-label="Previous month">
+    <span class="material-symbols-rounded">Keyboard_Double_Arrow_Left</span>
+</button>
+
+<span class="month-selector__label" id="monthLabel"></span>
+
+<button id="nextMonthBtn" aria-label="Next month">
+    <span class="material-symbols-rounded">Keyboard_Double_Arrow_Right</span>
+</button>
+            <button class="month-selector__clear" id="clearMonthBtn">Today</button>
+          </div>
+          <select class="field__control" id="ownerFilter" aria-label="Whose expenses" style="width:auto">
+            <option value="mine" selected>My Expenses</option>
+            <option value="wife">Wife Expenses</option>
+            <option value="all">All Expenses</option>
+          </select>
+          <label class="mini-toggle" title="When on, Rent & Wifi are left out of every chart, card and total below">
+            <input type="checkbox" id="ignoreFixedToggle" />
+            <span class="mini-toggle__track"><span class="mini-toggle__thumb"></span></span>
+            <span class="mini-toggle__label">Excl Shop</span>
+          </label>
+          <a class="btn btn--primary dash-header__quick-btn" href="expense-entry.html">
+            <span class="material-symbols-rounded" aria-hidden="true">Add</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Dashboard Summary: Today's Snapshot, Cash Health, Quick Actions -->
+      <div class="dash-summary-row" id="dashSummaryRow">
+        <div class="card dash-snapshot-card" id="todaysSnapshotCard">
+          <h3>Today's Snapshot</h3>
+          <div class="dash-snapshot-grid" id="todaysSnapshotGrid">
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="card dash-cashhealth-card" id="cashHealthCard">
+          <h3>Cash Health</h3>
+          <div id="cashHealthBody" class="dash-cashhealth-body">
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="card dash-quickactions-card">
+          <h3>Quick Actions</h3>
+          <div class="dash-quickactions-grid">
+            <a class="dash-quick-action" href="expense-entry.html">
+              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>Add Expense
+            </a>
+            <a class="dash-quick-action" href="ledger.html">
+              <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>Ledger
+            </a>
+            <a class="dash-quick-action" href="planning.html">
+              <span class="material-symbols-rounded" aria-hidden="true">event_note</span>Planning
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goal Progress + Upcoming Bills — real data from Planning's Bills
+           Manager / Financial Goals, not a duplicate feature. Each card
+           hides itself when there's nothing to show, rather than an empty
+           shell. -->
+      <div class="dash-row-2col dash-row-2col--compact" id="dashPlanningRow" hidden>
+        <div class="card chart-card chart-card--compact" id="goalProgressCard" hidden>
+          <h3>Goal Progress</h3>
+          <div id="goalProgressList" class="dash-goal-list"></div>
+        </div>
+        <div class="card chart-card chart-card--compact" id="upcomingBillsCard" hidden>
+          <h3>Upcoming Bills</h3>
+          <div id="upcomingBillsList" class="dash-bills-list"></div>
+        </div>
+      </div>
+
+      <!-- Hero + compact KPI cards
+           Populated with fixed-size skeleton placeholders up front so the
+           very first paint already shows the final card layout — real data
+           replaces this innerHTML in place (renderStats()), so there is no
+           blank gap and no reflow/layout-shift when Firestore responds. -->
+      <div class="kpi-grid" id="statGrid">
+        <div class="kpi-row-primary">
+          <div class="kpi-card kpi-card--hero skeleton" aria-hidden="true"></div>
+          <div class="kpi-card kpi-card--medium skeleton" aria-hidden="true"></div>
+        </div>
+        <div class="kpi-row-compact">
+          <div class="kpi-card kpi-card--compact skeleton" aria-hidden="true"></div>
+          <div class="kpi-card kpi-card--compact skeleton" aria-hidden="true"></div>
+          <div class="kpi-card kpi-card--compact skeleton" aria-hidden="true"></div>
+          <div class="kpi-card kpi-card--compact skeleton" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Wallet Allocation + Top Categories -->
+      <div class="dash-row-2col dash-row-2col--compact">
+        <div class="card chart-card chart-card--compact">
+          <div class="dash-card-head">
+            <h3>Funds</h3>
+            <button type="button" id="walletVisibilityToggle" class="dash-eye-btn" aria-pressed="false" aria-label="Hide wallet amounts">
+              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <canvas id="chartAllocation"></canvas>
+          <div id="allocationLegend" class="allocation-legend"></div>
+        </div>
+        <div class="card chart-card chart-card--compact">
+          <h3>Top Categories</h3>
+          <div id="topCategoriesList" class="top-cat-list">
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Flow / Daily Profit / Ledger Growth — full-bleed graph
+           cards (Section 3). Hidden entirely for Wife/All Expenses views
+           via toggleLedgerChartCards(), same as the Funds card, since
+           these are ledger-derived and not meaningful in those filters. -->
+      <div class="chart-card__head" style="margin-bottom:var(--space-2)">
+        <h3 style="margin:0;font-size:var(--fs-h3);font-family:var(--font-display)">Ledger Trends</h3>
+        <span id="chartMonthBadge" class="chart-card__badge"></span>
+      </div>
+      <div class="chart-grid" id="ledgerChartGrid">
+        <div class="card chart-card chart-card--graph chart-card--lg">
+          <div class="chart-card__overlay">
+            <h3>Daily Flow</h3>
+            <p class="chart-card__hint">Tap a point to see that day</p>
+          </div>
+          <canvas id="chartDailyFlow"></canvas>
+        </div>
+        <div class="card chart-card chart-card--graph">
+          <div class="chart-card__overlay">
+            <h3>Daily Profit</h3>
+            <p class="chart-card__hint">Tap a point to see that day</p>
+          </div>
+          <canvas id="chartDailyProfit"></canvas>
+        </div>
+        <div class="card chart-card chart-card--graph">
+          <div class="chart-card__overlay">
+            <h3>Ledger Growth</h3>
+            <p class="chart-card__hint">Tap a point to see that day</p>
+          </div>
+          <canvas id="chartLedgerGrowth"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Transactions + AI Insights -->
+      <div class="dash-row-2col">
+        <div class="card chart-card" id="card">
+          <h3>Recent Transactions</h3>
+          <div id="recentTransactionsList">
+            <div class="skeleton dash-skel-row dash-skel-row--lg" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row dash-skel-row--lg" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row dash-skel-row--lg" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h3>AI Insights</h3>
+          <div id="aiInsightsList">
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+            <div class="skeleton dash-skel-row" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Summary — unified analytics workspace (Timeline / Category
+           Analytics / Search), rebuilt as a single connected workspace:
+           Search + Filter + view-switch all on one row, then a 3-column
+           analytics grid (Daily Timeline / Stat Overview / Smart Insights)
+           for Timeline mode, or (Category Analytics / Insights)
+           for Category mode. See DASHBOARD_REPORT.md for the full mapping. -->
+      <section id="expenseSummarySection" class="entry-section collapsible">
+
+        <div class="collapsible__header" id="summaryToggle">
+          <div class="section-header__title">
+            <span class="section-header__bar"></span>
+            Expense Summary
+          </div>
+          <span class="material-symbols-rounded collapsible__chevron">expand_more</span>
+        </div>
+
+        <div class="collapsible__body">
+          <div class="es-body">
+            <p class="es-subtitle">Analyze spending trends, categories and payment behaviour.</p>
+
+            <!-- Unified toolbar — search, date-range filter and view switch,
+                 all one row on desktop; wraps to two on narrow screens. -->
+            <div class="es-toolbar">
+              <div class="es-toolbar__row">
+                <div class="es-search">
+                  <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                  <input id="searchInput" type="text" placeholder="Search category, reason, notes or merchant…" autocomplete="off" />
+                  <div id="searchSuggestions" class="search-suggestions" hidden></div>
+                </div>
+
+                <button type="button" class="es-filter-btn" id="filterToggleBtn" aria-expanded="false" aria-controls="filterPanel">
+                  <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+                  <span class="es-filter-btn__label" id="filterToggleLabel">Selected Month</span>
+                  <span class="es-filter-btn__dot" id="filterToggleDot" hidden aria-hidden="true"></span>
+                  <span class="material-symbols-rounded es-filter-btn__chevron" aria-hidden="true">expand_more</span>
+                </button>
+
+                <div class="es-segment" id="summaryToggleRow">
+                  <span class="es-segment__indicator" id="segmentIndicator" aria-hidden="true"></span>
+                  <button type="button" id="toggleDateWise" aria-selected="true">
+                    <span class="es-segment__icon material-symbols-rounded" aria-hidden="true">view_timeline</span>
+                    <span>Timeline</span>
+                  </button>
+                  <button type="button" id="toggleCategoryWise" aria-selected="false">
+                    <span class="es-segment__icon material-symbols-rounded" aria-hidden="true">donut_small</span>
+                    <span>Category Analytics</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="es-filter-panel" id="filterPanel" hidden>
+                <div class="es-filter-chips" id="dateRangeChips" role="group" aria-label="Date range">
+                  <button type="button" class="es-chip-filter" data-range="month">
+                    <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>Selected Month
+                  </button>
+                  <button type="button" class="es-chip-filter" data-range="today">Today</button>
+                  <button type="button" class="es-chip-filter" data-range="yesterday">Yesterday</button>
+                  <button type="button" class="es-chip-filter" data-range="7d">7 Days</button>
+                  <button type="button" class="es-chip-filter" data-range="30d">30 Days</button>
+                  <button type="button" class="es-chip-filter" data-range="thisMonth">This Month</button>
+                  <button type="button" class="es-chip-filter" data-range="lastMonth">Last Month</button>
+                  <button type="button" class="es-chip-filter" data-range="custom">
+                    <span class="material-symbols-rounded" aria-hidden="true">event</span>Custom
+                  </button>
+                </div>
+                <div class="date-range-custom" id="dateRangeCustom" hidden>
+                  <input type="date" id="dateRangeStart" class="field__control" aria-label="Start date" />
+                  <span class="date-range-custom__sep">–</span>
+                  <input type="date" id="dateRangeEnd" class="field__control" aria-label="End date" />
+                </div>
+                <div class="es-filter-panel__footer">
+                  <button type="button" class="es-filter-reset" id="filterResetBtn">
+                    <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reset Filters
+                  </button>
+                </div>
+              </div>
+
+              <!-- Single source of truth for dateRangeMode (unchanged
+                   business logic in wireDateRange/getDateRangeRows) — the
+                   toolbar above is a presentational layer driving this same
+                   hidden element. -->
+              <select id="dateRangeSelect" hidden aria-hidden="true" tabindex="-1">
+                <option value="month" selected>Selected Month</option>
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="thisMonth">This Month</option>
+                <option value="lastMonth">Last Month</option>
+                <option value="custom">Custom Range</option>
+              </select>
+            </div>
+
+            <!-- Search dashboard — replaces Timeline/Category Analytics while
+                 a search term is active (built entirely by dashboard.js). -->
+            <div id="searchAnalyticsPanel" class="es-search-dashboard" hidden></div>
+
+            <!-- Timeline mode: Daily Timeline (left) · Stat Overview
+                 (center) · Smart Insights (right) — one connected
+                 analytics workspace. -->
+            <div id="timelineView" class="es-workspace es-workspace--timeline">
+              <div class="es-panel es-panel--timeline">
+                <div class="es-panel__head">
+                  <h4 class="es-panel__title">Daily Timeline</h4>
+                </div>
+                <div id="summaryListContainer" class="es-daily-list"></div>
+              </div>
+
+              <div class="es-panel es-panel--stats">
+                <div id="summaryHeroCard" class="es-hero-slot"></div>
+              </div>
+
+              <aside class="es-panel es-panel--insights">
+                <div id="summaryInsightsPanel" class="es-insights-card"></div>
+              </aside>
+            </div>
+
+            <!-- Category Analytics mode: category chips + hero + trend +
+                 recent purchases (main) · Smart Insights (aside). -->
+            <div id="categoryView" class="es-workspace es-workspace--category" hidden>
+              <div class="es-panel es-panel--category-main">
+                <div class="es-chip-row" id="categoryChipsRow"></div>
+                <div id="categoryHeroCard"></div>
+                <div class="es-trend-card" id="categoryTrendCard">
+                  <h4 class="analytics-section-title">Monthly Trend</h4>
+                  <canvas id="categoryTrendChart" height="90"></canvas>
+                </div>
+                <div class="es-recent-card">
+                  <h4 class="analytics-section-title" id="categoryRecentTitle">Recent Purchases</h4>
+                  <div id="categoryRecentList" class="analytics-tx-list"></div>
+                </div>
+              </div>
+
+              <aside class="es-panel es-panel--category-aside">
+                <div id="categoryInsightsPanel" class="es-insights-card"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly Insights — premium KPI card grid -->
+      <section class="card dash-monthly-insights">
+        <div class="dash-monthly-insights__head">
+          <h2>Monthly Insights</h2>
+          <p class="dash-monthly-insights__sub">A month-end snapshot of where the money went.</p>
+        </div>
+        <div class="insight-grid" id="insightGrid">
+          <div class="skeleton dash-skel-insight" aria-hidden="true"></div>
+          <div class="skeleton dash-skel-insight" aria-hidden="true"></div>
+          <div class="skeleton dash-skel-insight" aria-hidden="true"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Edit Expense popup -->
+<div class="popup-overlay" id="editExpenseOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)">Edit Expense</h3>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Amount</label>
+      <input class="field__control numeric" id="editExpAmount" type="number" inputmode="decimal" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Category</label>
+      <input class="field__control" id="editExpCategory" type="text" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-4)">
+      <label class="field__label">Note</label>
+      <input class="field__control" id="editExpNote" type="text" />
+    </div>
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelEditExpBtn">Cancel</button>
+      <button class="btn btn--primary" id="saveEditExpBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category detail popup -->
+<div class="popup-overlay" id="categoryDetailOverlay">
+  <div class="popup-sheet popup-sheet--wide" id="categoryDetailSheet">
+    <div class="popup-handle"></div>
+    <button class="popup-sheet__close" id="closeCategoryDetailBtn" aria-label="Close">
+      <span class="material-symbols-rounded">close</span>
+    </button>
+    <div id="categoryDetailContent"></div>
+  </div>
+</div>
+
+<script type="module" src="../js/dashboard.js"></script>
+</body>
+</html>

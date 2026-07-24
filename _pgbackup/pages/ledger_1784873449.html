@@ -1,0 +1,466 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+    <head> 
+        <meta charset="UTF-8"/> 
+        <script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>         
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/> 
+        <title>Ledger — My Finance</title>         
+        <link rel="stylesheet" href="../css/variables.css"/> 
+        <link rel="stylesheet" href="../css/base.css"/> 
+        <link rel="stylesheet" href="../css/components.css"/> 
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"/> 
+        <link rel="stylesheet" href="../css/nav.css"/> 
+        <link rel="stylesheet" href="../css/ledger.css"/> 
+    </head>     
+    <body> 
+        <div class="app-shell"> 
+            <main class="app-main"> 
+                <div class="container-centered ledger-page"> 
+                    <!-- ================= STICKY TOP ================= -->                     
+                    <div class="lg-sticky-top" id="lgStickyTop"> 
+                        <div class="page-header lg-header"> 
+                            <div class="lg-header__left"> 
+                                <div class="section-header__title">
+                                    <span class="section-header__bar"></span>Ledger
+                                </div>                                 
+                                <p class="lg-header__sub" id="lgDateLabel"></p> 
+                            </div>                             
+                            <div class="lg-header__actions"> 
+                                <button class="btn--icon lg-icon-btn" id="lgSyncBtn" aria-label="Sync all balances" title="Sync all balances"> 
+                                    <span class="material-symbols-rounded">sync</span> 
+                                </button>                                 
+                                <button class="btn btn--primary" id="lgSaveBtn"> 
+                                    <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">check_circle</span> 
+                                    <span id="lgSaveBtnLabel">Save Ledger</span> 
+                                </button>                                 
+                            </div>                             
+                        </div>                         
+                    </div>                     
+                    <!-- ================= HERO + TILES (SUMMARY) ================= -->                     
+                    <div class="lg-summary-row"> 
+                        <div class="lg-hero" id="lgHero"> 
+                            <div class="lg-hero__top"> 
+                                <span class="lg-hero__eyebrow">Total Balance</span> 
+                                <span class="lg-hero__range">Last 10 Days</span> 
+                            </div>                             
+                            <div class="lg-hero__value numeric" id="lgHeroTotal">₹0</div>                             
+                            <div class="lg-hero__trend"> 
+                                <span class="lg-hero__badge" id="lgHeroTrendBadge"></span> 
+                                <span class="lg-hero__trend-label">vs previous entry</span> 
+                            </div>                             
+                            <div class="lg-hero__graph" id="lgSparkWrap"> 
+                                <div class="lg-spark-tip" id="lgSparkTip" hidden></div>                                 
+                            </div>                             
+                        </div>                         
+                        <div class="lg-tiles"> 
+                            <button type="button" class="lg-tile" data-tile="cash"> 
+                                <span class="lg-tile__icon material-symbols-rounded">payments</span> 
+                                <span class="lg-tile__label">Cash</span> 
+                                <span class="lg-tile__value numeric" id="lgTileCash">₹0</span> 
+                                <span class="lg-tile__meta" id="lgTileCashMeta">—</span> 
+                            </button>                             
+                            <button type="button" class="lg-tile" data-tile="hdfc"> 
+                                <span class="lg-tile__icon material-symbols-rounded">account_balance</span> 
+                                <span class="lg-tile__label">HDFC</span> 
+                                <span class="lg-tile__value numeric" id="lgTileHdfc">₹0</span> 
+                                <span class="lg-tile__meta" id="lgTileHdfcMeta">—</span> 
+                            </button>                             
+                            <button type="button" class="lg-tile" data-tile="ind"> 
+                                <span class="lg-tile__icon material-symbols-rounded">account_balance</span> 
+                                <span class="lg-tile__label">IND Bank</span> 
+                                <span class="lg-tile__value numeric" id="lgTileInd">₹0</span> 
+                                <span class="lg-tile__meta" id="lgTileIndMeta">—</span> 
+                            </button>                             
+                            <button type="button" class="lg-tile" data-tile="wallet"> 
+                                <span class="lg-tile__icon material-symbols-rounded">account_balance_wallet</span> 
+                                <span class="lg-tile__label">Digital Wallet</span> 
+                                <span class="lg-tile__value numeric" id="lgTileWallet">₹0</span> 
+                                <span class="lg-tile__meta" id="lgTileWalletMeta">—</span> 
+                            </button>                             
+                            <button type="button" class="lg-tile lg-tile--accent" data-tile="liquid"> 
+                                <span class="lg-tile__icon material-symbols-rounded">water_drop</span> 
+                                <span class="lg-tile__label">Liquid Cash</span> 
+                                <span class="lg-tile__value numeric" id="lgTileLiquid">₹0</span> 
+                                <span class="lg-tile__meta">Wallet Assets</span> 
+                            </button>                             
+                        </div>                         
+                    </div>                     
+                    <!-- ================= WORKSPACE GRID ================= -->                     
+                    <div class="lg-grid" style="border-radius: 30px;"> 
+                        <!-- Live Summary -->                         
+                        <section class="lg-card lg-live-summary" id="lgLiveSummaryCard"> 
+                            <div class="lg-card__header"> 
+                                <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">calculate</span>Live Summary <span class="lg-card__tag">Auto</span></span> 
+                            </div>                             
+                            <div class="lg-equation" id="lgEquation" style="justify-content: space-between; border-radius: 25px;"> 
+                                <div class="lg-term">
+                                    <span class="lg-term__label">Cash</span>
+                                    <span class="lg-term__value numeric" id="lgEqCash">₹0</span>
+                                </div>                                 
+                                <span class="lg-op">+</span> 
+                                <div class="lg-term">
+                                    <span class="lg-term__label">HDFC</span>
+                                    <span class="lg-term__value numeric" id="lgEqHdfc">₹0</span>
+                                </div>                                 
+                                <span class="lg-op">+</span> 
+                                <div class="lg-term">
+                                    <span class="lg-term__label">IND Bank</span>
+                                    <span class="lg-term__value numeric" id="lgEqInd">₹0</span>
+                                </div>                                 
+                                <span class="lg-op">+</span> 
+                                <div class="lg-term">
+                                    <span class="lg-term__label">Wallet</span>
+                                    <span class="lg-term__value numeric" id="lgEqWallet">₹0</span>
+                                </div>                                 
+                                <span class="lg-op">+</span> 
+                                <div class="lg-term">
+                                    <span class="lg-term__label">Wallet Assets</span>
+                                    <span class="lg-term__value numeric" id="lgEqWalletAssets">₹0</span>
+                                </div>                                 
+                                <span class="lg-op lg-op--eq">=</span> 
+                                <div class="lg-term lg-term--total">
+                                    <span class="lg-term__label">Total Balance</span>
+                                    <span class="lg-term__value numeric" id="lgEqTotal">₹0</span>
+                                </div>                                 
+                            </div>                             
+                        </section>                         
+                        <div class="lg-two-col"> 
+                            <!-- Cash Counter -->                             
+                            <section class="lg-card" id="lgCashCard" style="border-radius: 50px;"> 
+                                <div class="lg-card__header"> 
+                                    <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">payments</span>Cash Counter</span> 
+                                </div>                                 
+                                <p class="lg-card__subtitle">Enter today's cash count by denomination</p> 
+                                <div class="lg-denom-grid" id="lgDenomGrid"></div>                                 
+                                <div class="lg-total-cash">
+                                    <span class="lg-total-cash__label">Total Cash</span>                                      
+                                    <div class="lg-total-cash__body">                                          
+                                        <span class="lg-total-cash__value numeric" id="lgDenomTotal">₹0</span> 
+                                    </div>                                     
+                                </div>                                 
+                                <div class="lg-entry-type" id="lgEntryTypeRow"> 
+                                    <span class="lg-entry-type__label">Entry Type</span> 
+                                    <div class="chip-row" id="lgEntryTypeChips"> 
+                                        <button type="button" class="chip" data-entry-type="regular" aria-pressed="true">Regular</button>                                         
+                                        <button type="button" class="chip" data-entry-type="others" aria-pressed="false">Others</button>                                         
+                                    </div>                                     
+                                </div>                                 
+                                <div class="lg-notes-row"> 
+                                    <span class="material-symbols-rounded">edit_note</span> 
+                                    <input class="lg-notes-row__input" id="lgNotesInput" type="text" placeholder="Add a note about today's cash…" aria-label="Notes"/> 
+                                    <span class="lg-notes-row__required" id="lgNotesRequiredBadge" hidden>Required</span> 
+                                </div>                                 
+                                <p class="lg-notes-saved" id="lgNotesSavedLabel"></p> 
+                                <button type="button" class="lg-text-btn" id="lgUpdateCashBtn">Update Cash Counter</button>                                 
+                            </section>                             
+                            <!-- Bank & Wallet -->                             
+                            <section class="lg-card" id="lgBankCard" style="border-radius: 50px;"> 
+                                <div class="lg-card__header"> 
+                                    <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">account_balance</span>Bank &amp; Wallet</span> 
+                                </div>                                 
+                                <p class="lg-card__subtitle">Enter current account balances</p> 
+                                <div class="lg-bank-field" data-field="hdfc"> 
+                                    <div class="lg-bank-field__icon">
+                                        <span class="material-symbols-rounded">account_balance</span>
+                                    </div>                                     
+                                    <div class="lg-bank-field__body"> 
+                                        <div class="lg-bank-field__top"> 
+                                            <label class="lg-bank-field__label" for="lgHdfcInput">HDFC Bank</label>                                             
+                                            <span class="lg-bank-field__meta"><span>Updated</span><span id="lgHdfcMeta">—</span></span> 
+                                        </div>                                         
+                                        <div class="lg-bank-field__row"> 
+                                            <div class="lg-prefix-wrap">
+                                                <span class="lg-prefix">₹</span> 
+                                                <input class="lg-bank-field__input numeric" id="lgHdfcInput" type="number" inputmode="decimal" min="0" aria-label="HDFC balance"/> 
+                                            </div>                                             
+                                            <button type="button" class="lg-text-btn lg-text-btn--sm" id="lgHdfcUpdateBtn">Update</button>                                             
+                                        </div>                                         
+                                    </div>                                     
+                                </div>                                 
+                                <div class="lg-bank-field" data-field="ind"> 
+                                    <div class="lg-bank-field__icon">
+                                        <span class="material-symbols-rounded">account_balance</span>
+                                    </div>                                     
+                                    <div class="lg-bank-field__body"> 
+                                        <div class="lg-bank-field__top"> 
+                                            <label class="lg-bank-field__label" for="lgIndInput">IND Bank</label>                                             
+                                            <span class="lg-bank-field__meta"><span>Updated</span><span id="lgIndMeta">—</span></span> 
+                                        </div>                                         
+                                        <div class="lg-bank-field__row"> 
+                                            <div class="lg-prefix-wrap">
+                                                <span class="lg-prefix">₹</span> 
+                                                <input class="lg-bank-field__input numeric" id="lgIndInput" type="number" inputmode="decimal" min="0" aria-label="Indian Bank balance"/> 
+                                            </div>                                             
+                                            <button type="button" class="lg-text-btn lg-text-btn--sm" id="lgIndUpdateBtn">Update</button>                                             
+                                        </div>                                         
+                                    </div>                                     
+                                </div>                                 
+                                <div class="lg-bank-field" data-field="wallet"> 
+                                    <div class="lg-bank-field__icon">
+                                        <span class="material-symbols-rounded">account_balance_wallet</span>
+                                    </div>                                     
+                                    <div class="lg-bank-field__body"> 
+                                        <div class="lg-bank-field__top"> 
+                                            <label class="lg-bank-field__label" for="lgWalletInput">Digital Wallet</label>                                             
+                                            <span class="lg-bank-field__meta"><span>Updated</span><span id="lgWalletMeta">—</span></span> 
+                                        </div>                                         
+                                        <div class="lg-bank-field__row"> 
+                                            <div class="lg-prefix-wrap">
+                                                <span class="lg-prefix">₹</span> 
+                                                <input class="lg-bank-field__input numeric" id="lgWalletInput" type="number" inputmode="decimal" min="0" aria-label="Digital Wallet balance"/> 
+                                            </div>                                             
+                                            <button type="button" class="lg-text-btn lg-text-btn--sm" id="lgWalletUpdateBtn">Update</button>                                             
+                                        </div>                                         
+                                    </div>                                     
+                                </div>                                 
+                                <section class="lg-card lg-wallet-assets-card" id="lgWalletAssetsCard"> 
+                                    <div class="lg-wallet-assets-card__row"> 
+                                        <div class="lg-wallet-assets-card__icon">
+                                            <span class="material-symbols-rounded">account_balance_wallet</span>
+                                        </div>                                         
+                                        <div class="lg-wallet-assets-card__info"> 
+                                            <span class="lg-wallet-assets-card__label">Wallet Assets</span> 
+                                            <div class="lg-wallet-assets-card__value numeric" id="lgWalletAssetsTotal">₹0</div>                                             
+                                            <span class="lg-wallet-assets-card__meta" id="lgWalletAssetsMeta">Not updated yet</span> 
+                                        </div>                                         
+                                        <button type="button" class="btn btn--neutral" id="lgWalletAssetsOpenBtn" style="border-radius: 30px;"> 
+                                            <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">tune</span> Manage
+                                        </button>                                         
+                                    </div>                                     
+                                </section>
+                            </section>                             
+                        </div>                         
+                        <!-- Wallet Assets summary card -->                         
+                        <!-- Snapshot -->                         
+                        <section class="lg-card lg-snapshot" id="lgSnapshotCard"> 
+                            <div class="lg-card__header"> 
+                                <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">insights</span>Ledger Snapshot <span class="lg-card__tag">Auto</span></span> 
+                            </div>                             
+                            <div class="lg-snapshot-grid"> 
+                                <div class="lg-snapshot-cell">
+                                    <span>Opening Balance</span>
+                                    <span class="numeric" id="lgSnapOpening">₹0</span>
+                                </div>                                 
+                                <div class="lg-snapshot-cell">
+                                    <span>Current Ledger</span>
+                                    <span class="numeric" id="lgSnapCurrent">₹0</span>
+                                </div>                                 
+                                <div class="lg-snapshot-cell lg-snapshot-cell--profit">
+                                    <span>Today's Profit</span>
+                                    <span class="numeric" id="lgSnapProfit">₹0</span>
+                                </div>                                 
+                                <div class="lg-snapshot-cell">
+                                    <span>Today's Expenses</span>
+                                    <span class="numeric" id="lgSnapExpenses">₹0</span>
+                                </div>                                 
+                                <div class="lg-snapshot-cell lg-snapshot-cell--net">
+                                    <span>Net Cash</span>
+                                    <span class="numeric" id="lgSnapNet">₹0</span>
+                                </div>                                 
+                                <div class="lg-snapshot-cell">
+                                    <span>Last Updated</span>
+                                    <span id="lgSnapUpdated">—</span>
+                                </div>                                 
+                            </div>                             
+                        </section>                         
+                        <!-- Ledger History -->                         
+                        <section class="lg-card lg-history" id="lgHistoryCard"> 
+                            <div class="lg-card__header"> 
+                                <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">history</span>Ledger History <span class="lg-card__tag" id="lgHistorySubtitle">Last 10 Days</span></span> 
+                                <button type="button" class="btn btn--neutral lg-filter-btn" id="lgHistoryFilterToggle"> 
+                                    <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">filter_list</span> Filter
+                                </button>                                 
+                            </div>                             
+                            <div class="lg-history-toolbar" id="lgHistoryToolbar" hidden> 
+                                <input class="field__control" id="lgHistorySearch" type="text" placeholder="Search by date (e.g. 2026-03-15)"/> 
+                                <select class="field__control" id="lgHistoryMonth" style="max-width:170px"></select>                                 
+                                <div class="lg-history-toolbar__range"> 
+                                    <input class="field__control" id="lgHistoryFrom" type="date" aria-label="From date"/> 
+                                    <span>to</span> 
+                                    <input class="field__control" id="lgHistoryTo" type="date" aria-label="To date"/> 
+                                </div>                                 
+                                <select class="field__control" id="lgHistorySort" style="max-width:190px"> 
+                                    <option value="newest">Newest first</option>                                     
+                                    <option value="oldest">Oldest first</option>                                     
+                                    <option value="balance-high">Highest balance</option>                                     
+                                    <option value="balance-low">Lowest balance</option>                                     
+                                    <option value="profit-high">Highest profit</option>                                     
+                                    <option value="profit-low">Lowest profit</option>                                     
+                                </select>                                 
+                            </div>                             
+                            <div class="lg-history-grid-header" aria-hidden="true"> 
+                                <span>Date</span>
+                                <span>Cash</span>
+                                <span>HDFC</span>
+                                <span>IND</span>
+                                <span>Wallet</span>
+                                <span>Liquid</span>
+                                <span>Profit</span>
+                                <span>Status</span>
+                                <span></span> 
+                            </div>                             
+                            <div class="lg-history-scroll" id="lgHistoryScroll"> 
+                                <div class="lg-history-list" id="lgHistoryList"> 
+                                    <div class="skeleton" style="height:76px;border-radius:var(--radius-md)"></div>                                     
+                                    <div class="skeleton" style="height:76px;border-radius:var(--radius-md);margin-top:var(--space-2)"></div>                                     
+                                </div>                                 
+                            </div>                             
+                            <div class="lg-history-pagination" id="lgHistoryPagination"></div>                             
+                            <button type="button" class="btn btn--neutral btn--block" id="lgViewAllHistoryBtn" style="margin-top:var(--space-4)"> 
+                                <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">calendar_month</span> View All History
+                            </button>                             
+                        </section>                         
+                    </div>                     
+                </div>                 
+            </main>             
+        </div>         
+        <!-- Already Saved / Update sticky bar -->         
+        <div class="lg-saved-bar" id="lgSavedBar" hidden> 
+            <div class="lg-saved-bar__inner"> 
+                <div class="lg-saved-bar__msg"> 
+                    <span class="material-symbols-rounded">check_circle</span> 
+                    <div> 
+                        <div class="lg-saved-bar__title" id="lgSavedBarTitle">Already saved for today</div>                         
+                        <div class="lg-saved-bar__sub">This entry is already saved. Update it to apply your changes.</div>                         
+                    </div>                     
+                </div>                 
+                <div class="lg-saved-bar__actions"> 
+                    <button class="btn btn--neutral" id="lgDiscardBtn">Discard</button>                     
+                    <button class="btn btn--primary" id="lgStickyUpdateBtn">Update Ledger</button>                     
+                </div>                 
+            </div>             
+        </div>         
+        <!-- Wallet Assets modal -->         
+        <div class="popup-overlay" id="lgWalletAssetsOverlay"> 
+            <div class="popup-sheet popup-sheet--wide lg-wallet-modal"> 
+                <div class="popup-handle"></div>                 
+                <div class="lg-wallet-modal__header"> 
+                    <div class="lg-wallet-modal__header-left"> 
+                        <div class="lg-wallet-modal__icon">
+                            <span class="material-symbols-rounded">account_balance_wallet</span>
+                        </div>                         
+                        <div> 
+                            <h3 class="lg-wallet-modal__title">Wallet Assets</h3> 
+                            <p class="lg-wallet-modal__subtitle">Manage your wallet accounts and balances</p> 
+                        </div>                         
+                    </div>                     
+                    <button type="button" class="lg-icon-btn lg-icon-btn--sm" id="lgWalletAssetsCloseBtn" aria-label="Close">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>                     
+                </div>                 
+                <div class="lg-wallet-modal__toolbar"> 
+                    <button type="button" class="lg-text-btn lg-text-btn--sm" id="lgWalletAssetsRefreshBtn">
+                        <span class="material-symbols-rounded" style="font-size:1.05em;vertical-align:-2px">refresh</span> Refresh
+                    </button>                     
+                    <span class="lg-wallet-modal__meta" id="lgWalletAssetsUpdatedMeta">—</span> 
+                </div>                 
+                <div class="lg-wallet-modal__total"> 
+                    <div class="lg-wallet-modal__total-icon">
+                        <span class="material-symbols-rounded">account_balance_wallet</span>
+                    </div>                     
+                    <div class="lg-wallet-modal__total-body"> 
+                        <span class="lg-wallet-modal__total-label">Total Wallet Assets</span> 
+                        <span class="lg-wallet-modal__total-value numeric" id="lgWalletModalTotal">₹0</span> 
+                    </div>                     
+                </div>                 
+                <div class="lg-wallet-modal__list" id="lgWalletAssetsList"> 
+                    <div class="skeleton" style="height:60px;border-radius:var(--radius-md)"></div>                     
+                    <div class="skeleton" style="height:60px;border-radius:var(--radius-md);margin-top:var(--space-2)"></div>                     
+                    <div class="skeleton" style="height:60px;border-radius:var(--radius-md);margin-top:var(--space-2)"></div>                     
+                </div>                 
+                <div class="lg-modal-sticky-actions"> 
+                    <button class="btn btn--neutral" id="lgWalletAssetsCancelBtn">
+                        <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">close</span> Cancel
+                    </button>                     
+                    <button class="btn btn--primary" id="lgWalletAssetsSaveBtn">
+                        <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">save</span> Update Wallet Assets
+                    </button>                     
+                </div>                 
+            </div>             
+        </div>         
+        <!-- History Edit modal -->         
+        <div class="popup-overlay" id="lgHistoryEditOverlay"> 
+            <div class="popup-sheet popup-sheet--wide lg-edit-modal"> 
+                <div class="popup-handle"></div>                 
+                <div class="lg-card__header" style="padding:0 0 var(--space-1)"> 
+                    <span class="lg-card__title"><span class="material-symbols-rounded lg-card__icon">edit</span>Ledger Entry</span> 
+                    <button type="button" class="lg-icon-btn lg-icon-btn--sm" id="lgHistoryEditCloseBtn" aria-label="Close">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>                     
+                </div>                 
+                <p class="lg-card__subtitle" id="lgHistoryEditDateLabel"></p> 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">payments</span>Cash
+                </div>                 
+                <div class="field">
+                    <input class="field__control numeric" id="lgHistoryEditCash" type="number" inputmode="decimal" value="0"/>
+                </div>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">account_balance</span>Banks
+                </div>                 
+                <div class="lg-modal-grid-2"> 
+                    <div class="field">
+                        <label class="field__label">HDFC</label>
+                        <input class="field__control numeric" id="lgHistoryEditHdfc" type="number" inputmode="decimal" value="0"/>
+                    </div>                     
+                    <div class="field">
+                        <label class="field__label">IND</label>
+                        <input class="field__control numeric" id="lgHistoryEditInd" type="number" inputmode="decimal" value="0"/>
+                    </div>                     
+                </div>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">account_balance_wallet</span>Wallet
+                </div>                 
+                <div class="field">
+                    <input class="field__control numeric" id="lgHistoryEditWallet" type="number" inputmode="decimal" value="0"/>
+                </div>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">savings</span>Wallet Assets
+                </div>                 
+                <div class="field">
+                    <input class="field__control numeric" id="lgHistoryEditWalletAssets" type="number" inputmode="decimal" value="0"/>
+                </div>                 
+                <div class="lg-modal-live-total"> 
+                    <span>Total (live)</span> 
+                    <span class="numeric" id="lgHistoryEditLiveTotal">₹0</span> 
+                </div>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">category</span>Entry Type
+                </div>                 
+                <div class="chip-row" id="lgHistoryEditEntryTypeChips"> 
+                    <button type="button" class="chip" data-entry-type="regular" aria-pressed="true">Regular</button>                     
+                    <button type="button" class="chip" data-entry-type="others" aria-pressed="false">Others</button>                     
+                </div>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">sync</span>Status
+                </div>                 
+                <select class="field__control" id="lgHistoryEditStatus"> 
+                    <option value="pending">Pending</option>                     
+                    <option value="synced">Synced</option>                     
+                </select>                 
+                <div class="lg-modal-section-title">
+                    <span class="material-symbols-rounded">sticky_note_2</span>Notes <span class="lg-notes-row__required" id="lgHistoryEditNotesRequired" hidden>Required</span>
+                </div>                 
+                <textarea class="field__control" id="lgHistoryEditNotes" rows="2" placeholder="Optional note about this entry"></textarea> 
+                <p class="lg-notes-saved" id="lgHistoryEditSavedMeta"></p> 
+                <div class="lg-modal-sticky-actions"> 
+                    <button class="btn btn--neutral" id="lgHistoryEditCancelBtn">Cancel</button>                     
+                    <button class="btn btn--primary" id="lgHistoryEditSaveBtn">Update</button>                     
+                </div>                 
+            </div>             
+        </div>         
+        <!-- Summary detail popup (tap a hero tile) -->         
+        <div class="popup-overlay" id="lgSummaryDetailOverlay"> 
+            <div class="popup-sheet"> 
+                <div class="popup-handle"></div>                 
+                <h3 style="margin-bottom:var(--space-2)" id="lgSummaryDetailTitle">Details</h3> 
+                <p style="color:var(--text-muted);font-size:var(--fs-caption)" id="lgSummaryDetailUpdated"></p> 
+                <div class="lg-detail-list" id="lgSummaryDetailBody"></div>                 
+                <div class="action-row"> 
+                    <button class="btn btn--primary btn--block" id="lgSummaryDetailCloseBtn">Close</button>                     
+                </div>                 
+            </div>             
+        </div>         
+        <script type="module" src="../js/ledger.js"></script>         
+    </body>     
+</html>

@@ -1,0 +1,239 @@
+/* ==========================================================================
+   NAV — floating glass desktop sidebar (expand/collapse) + floating glass
+   mobile bottom nav, sharing a "liquid" active-page indicator.
+   Base .bottom-nav box + .bottom-nav__item live in css/components.css;
+   this file adds the floating/glass shell, liquid indicators, brand
+   treatment, and the desktop/mobile sizing overrides.
+   ========================================================================== */
+
+.app-sidebar {
+  position: fixed;
+  top: var(--nav-gap);
+  left: var(--nav-gap);
+  bottom: var(--nav-gap);
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(var(--nav-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(160%);
+  transition: width var(--dur-base) var(--ease-out), background var(--dur-slow) var(--ease-out);
+  z-index: var(--z-nav);
+  view-transition-name: app-nav;
+}
+
+.app-sidebar.is-collapsed { width: 96px; }
+
+/* ---- Brand ---- */
+.app-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-divider);
+  overflow: hidden;
+}
+.app-sidebar__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(150deg, #22222e, #0b0b10);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+.app-sidebar__brand-icon .material-symbols-rounded { font-size: 20px; }
+.app-sidebar__brand-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.app-sidebar__brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+}
+.app-sidebar__brand-name em {
+  font-style: normal;
+  color: var(--accent-primary);
+}
+.app-sidebar__brand-sub {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-sidebar.is-collapsed .app-sidebar__brand-text { opacity: 0; width: 0; }
+.app-sidebar.is-collapsed .app-sidebar__brand { justify-content: center; padding: var(--space-2); }
+
+/* ---- Items + liquid indicator ---- */
+.app-sidebar__items {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-sidebar__liquid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), height var(--dur-base) var(--ease-out);
+  z-index: 0;
+}
+.app-sidebar__liquid.is-active { opacity: 1; }
+
+.app-sidebar__item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.app-sidebar__item .material-symbols-rounded {
+  font-size: 22px;
+  flex-shrink: 0;
+  transition: transform var(--dur-base) var(--nav-spring), font-variation-settings var(--dur-base) var(--ease-out);
+}
+
+.app-sidebar__item:hover { color: var(--accent-primary); }
+.app-sidebar__item:hover .material-symbols-rounded { transform: scale(1.12); }
+.app-sidebar__item:active { transform: scale(0.97); }
+.app-sidebar__item[aria-current="page"] .material-symbols-rounded {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+
+.app-sidebar__label {
+  font-size: var(--fs-body);
+  font-family: var(--font-body);
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.app-sidebar.is-collapsed .app-sidebar__label { opacity: 0; width: 0; }
+.app-sidebar.is-collapsed .app-sidebar__item { justify-content: center; padding: 0; }
+.app-sidebar.is-collapsed .app-sidebar__brand { justify-content: center; padding: var(--space-2); }
+
+.app-sidebar__item[aria-current="page"],
+.app-sidebar__item[aria-current="page"]:hover {
+  box-shadow: none;
+  background: transparent;
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+.app-sidebar__item[aria-current="page"] .material-symbols-rounded {
+  font-variation-settings: 'FILL' 1;
+}
+
+.app-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-divider);
+}
+
+@media (max-width: 1023px) {
+  .app-sidebar { display: none; }
+}
+
+/* ==========================================================================
+   Mobile bottom nav — soft pill highlight behind the active icon + a small
+   liquid dot underneath it, icon scale/fill, sizing overrides. Floating
+   pill container + base item rules live in css/components.css.
+   ========================================================================== */
+
+/* A gentle "overshoot" spring curve, distinct from the app's standard
+   --ease-out — used only for the active-tab pill/dot so switching tabs
+   feels a touch livelier than the rest of the UI's motion. */
+:root { --nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+.bottom-nav__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--nav-spring), opacity var(--dur-fast) var(--ease-out), width var(--dur-base) var(--ease-out), height var(--dur-base) var(--ease-out);
+  z-index: 0;
+}
+.bottom-nav__pill.is-active { opacity: 1; }
+
+.bottom-nav__liquid {
+  position: absolute;
+  top: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  opacity: 0;
+  transform: translateX(0) scale(0.4);
+  transition: transform var(--dur-base) var(--nav-spring), opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+.bottom-nav__liquid.is-active { opacity: 1; }
+
+@media (max-width: 1023px) {
+  .bottom-nav__item {
+    position: relative;
+    z-index: 1;
+    /* Larger tap target (was ~42px effective height) — comfortably above
+       the 44–48px minimum recommended touch-target size. */
+    min-width: 52px;
+    min-height: 52px;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+  .bottom-nav__item .material-symbols-rounded {
+    font-size: 26px;
+    transition: transform var(--dur-base) var(--nav-spring), font-variation-settings var(--dur-base) var(--ease-out);
+  }
+  .bottom-nav__item[aria-current="page"] {
+    color: var(--accent-primary);
+  }
+  .bottom-nav__item[aria-current="page"] .material-symbols-rounded {
+    transform: scale(1.16);
+    font-variation-settings: 'FILL' 1;
+  }
+  .bottom-nav__item:active .material-symbols-rounded { transform: scale(0.88); }
+}

@@ -1,0 +1,161 @@
+/* ==========================================================================
+   DESIGN TOKENS — Personal Finance OS
+   Aesthetic: Soft-UI / Neumorphism, light theme default.
+   Signature: extruded/inset "pressed dial" surfaces — the Amount field and
+   category chips physically look embossed into or pressed out of the base.
+   ========================================================================== */
+
+:root {
+  /* ---- Color: base surface ---- */
+  --color-base: #ECEEF3;          /* app background — soft cloud grey-blue */
+  --color-surface: #F4F6FA;       /* raised card surface */
+  --color-surface-sunken: #E7E9EF; /* inset/pressed surface */
+
+  /* ---- Color: neumorphic shadow pair ---- */
+  --shadow-dark: #8e9097;
+  --shadow-light: #FFFFFF;
+
+  /* ---- Color: text ---- */
+  --text-primary: #2b125e;
+  --text-secondary: #565C71;
+  --text-muted: #8A90A3;
+  --text-on-accent: #FFFFFF;
+
+  /* ---- Color: accent ---- */
+  --accent-primary: #6C5CE7;      /* indigo-violet — premium fintech, not glass-cliché blue */
+  --accent-primary-dark: #5847D1;
+  --accent-success: #2FBF71;
+  --accent-danger: #FF5C5C;
+  --accent-warning: #F5A623;
+  --accent-info: #4E9DE8;
+
+  /* ---- Category accent hues (for chip dots / charts) ---- */
+  --cat-food: #FF8A5C;
+  --cat-grocery: #4ECB71;
+  --cat-fuel: #F5A623;
+  --cat-home: #4E9DE8;
+  --cat-business: #6C5CE7;
+  --cat-bills: #FF5C7A;
+  --cat-health: #2FD1C5;
+  --cat-shopping: #C061F5;
+
+  /* ---- Typography ---- */
+  --font-display: 'Sora', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --fs-hero: clamp(3rem, 12vw, 4.5rem);   /* amount hero */
+  --fs-h1: 1.75rem;
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.125rem;
+  --fs-body: 0.9375rem;
+  --fs-caption: 0.8125rem;
+  --fs-micro: 0.6875rem;
+
+  /* ---- Radius ---- */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- Neumorphic shadow presets ----
+     Softer than a textbook neumorphic scale (smaller offsets, larger
+     blur) so surfaces read as gently extruded rather than heavy. */
+  --nm-raised-sm: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+  --nm-raised-md: 6px 6px 14px var(--shadow-dark), -6px -6px 14px var(--shadow-light);
+  --nm-raised-lg: 9px 9px 20px var(--shadow-dark), -9px -9px 20px var(--shadow-light);
+  --nm-inset-sm: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+  --nm-inset-md: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+  --nm-inset-lg: inset 6px 6px 13px var(--shadow-dark), inset -6px -6px 13px var(--shadow-light);
+  --nm-flat: 0 1px 2px rgba(30,34,51,0.04);
+
+  /* ---- Divider / hairline border (shared across sidebar, tables, cards) ---- */
+  --color-divider-soft: rgba(30,34,51,0.05);
+  --color-divider: rgba(30,34,51,0.06);
+  --color-divider-strong: rgba(30,34,51,0.08);
+
+  /* ---- Glass-theme-only tokens (unused by neumorphism/dark) ---- */
+  --glass-blur: 18px;
+  --glass-border: rgba(255,255,255,0.6);
+  --glass-shadow: 0 8px 32px rgba(31,38,71,0.14);
+  --glass-shadow-sm: 0 4px 16px rgba(31,38,71,0.10);
+
+  /* ---- Floating nav — always a glass surface, in every theme (the nav
+     reads as a floating pane above the page regardless of which surface
+     style the rest of the app is using) ---- */
+  --nav-bg: rgba(255,255,255,0.72);
+  --nav-border: rgba(255,255,255,0.6);
+  --nav-blur: 22px;
+  --nav-shadow: 0 10px 30px rgba(31,38,71,0.12), 0 2px 10px rgba(31,38,71,0.06);
+  --nav-gap: 20px;
+  --sidebar-w: 232px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 400ms;
+
+  /* ---- Z-index scale ---- */
+  --z-nav: 100;
+  --z-sticky: 200;
+  --z-popup: 500;
+  --z-toast: 900;
+}
+
+/* ---- Dark theme override (toggle via [data-theme="dark"] on <html>) ---- */
+[data-theme="dark"] {
+  --color-base: #000000;
+  --color-surface: #22252F;
+  --color-surface-sunken: #191B23;
+  --shadow-dark: #111113;
+  --shadow-light: #030304;
+  --text-primary: #F1F2F6;
+  --text-secondary: #a7b0d1;
+  --text-muted: #b1c3f1;
+  --color-divider-soft: rgba(255,255,255,0.05);
+  --color-divider: rgba(255,255,255,0.07);
+  --color-divider-strong: rgba(255,255,255,0.1);
+
+  --nav-bg: rgba(28,30,38,0.62);
+  --nav-border: rgba(255,255,255,0.08);
+  --nav-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* ---- Glass theme override (toggle via [data-theme="glass"] on <html>) ----
+   Distinct from neumorphism: translucent frosted panels with backdrop blur
+   and a hairline border instead of a dual-shadow "pressed" surface. The
+   nm-* shadow variables are kept as harmless fallbacks for any element
+   components.css hasn't given a glass-specific rule to, but .card,
+   .popup-sheet, and .btn--neutral get real backdrop-filter treatment —
+   see the "[data-theme='glass']" block in components.css. (.app-sidebar
+   and .bottom-nav are glass in every theme via the --nav-* tokens above,
+   not just this one — see css/nav.css.) */
+[data-theme="glass"] {
+  --color-base: #DCE4F5;
+  --color-surface: rgba(255,255,255,0.5);
+  --color-surface-sunken: rgba(255,255,255,0.28);
+  --shadow-dark: rgba(160,168,190,0.28);
+  --shadow-light: rgba(255,255,255,0.75);
+  --glass-border: rgba(255,255,255,0.65);
+  --glass-shadow: 0 8px 32px rgba(31,38,71,0.16);
+  --glass-shadow-sm: 0 4px 16px rgba(31,38,71,0.12);
+  --color-divider-soft: rgba(30,34,51,0.06);
+  --color-divider: rgba(30,34,51,0.09);
+  --color-divider-strong: rgba(30,34,51,0.13);
+
+  --nav-bg: rgba(255,255,255,0.4);
+  --nav-border: var(--glass-border);
+  --nav-blur: var(--glass-blur);
+  --nav-shadow: var(--glass-shadow);
+}

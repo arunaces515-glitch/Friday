@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Settings — My Finance</title>
+<link rel="stylesheet" href="../css/variables.css" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/components.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="../css/settings.css" />
+<link rel="stylesheet" href="../css/nav.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <main class="app-main">
+    <div class="container-centered" style="max-width:640px">
+
+      <div class="page-header"><div class="section-header__title"><span class="section-header__bar"></span>Settings</div></div>
+
+      <!-- Account -->
+      <section class="settings-section card">
+        <h2>Account</h2>
+        <div class="setting-row">
+          <div>
+            <div class="setting-row__label" id="acctName">—</div>
+            <div class="setting-row__desc" id="acctRole">—</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__label">Change Password</div>
+          <button class="btn btn--neutral" id="changePasswordBtn" style="padding:var(--space-2) var(--space-4)">Update</button>
+        </div>
+        <!-- Logout intentionally lives only in the sidebar nav (every page) — see js/components/nav.js.
+             Do not re-add a logout control here; that was the duplicate-location bug. -->
+      </section>
+
+      <!-- Appearance -->
+      <section class="settings-section card">
+        <h2>Appearance</h2>
+        <div class="setting-row">
+          <div class="setting-row__label">Theme</div>
+          <div class="theme-pill-row">
+            <button class="theme-pill" data-theme-choice="neumorphism" aria-pressed="true">Neumorphism</button>
+            <button class="theme-pill" data-theme-choice="glass" aria-pressed="false">Glass</button>
+            <button class="theme-pill" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__left">
+            <span class="setting-row__icon material-symbols-rounded">volume_up</span>
+            <div>
+              <div class="setting-row__label">Sound</div>
+              <div class="setting-row__desc">Play sounds for success and error notifications</div>
+            </div>
+          </div>
+          <button class="switch" id="soundToggle" role="switch" aria-checked="true" data-silent-click></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__left">
+            <span class="setting-row__icon material-symbols-rounded">vibration</span>
+            <div>
+              <div class="setting-row__label">Vibration</div>
+              <div class="setting-row__desc">Vibrate for notifications and dialogs</div>
+            </div>
+          </div>
+          <button class="switch" id="vibrationToggle" role="switch" aria-checked="true" data-silent-click></button>
+        </div>
+      </section>
+
+      <!-- Data Management -->
+      <section class="settings-section card">
+        <h2>Data Management</h2>
+        <div class="setting-row" id="importRow">
+          <div>
+            <div class="setting-row__label">One-Time Initial Setup</div>
+            <div class="setting-row__desc">Import existing Excel (Expense + Ledger sheets)</div>
+          </div>
+          <button class="btn btn--primary" id="openWizardBtn" style="padding:var(--space-2) var(--space-4)">Import</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__label">Export</div>
+          <div class="setting-row__actions" style="display:flex;gap:var(--space-2)">
+            <button class="btn btn--neutral" id="exportExcelBtn" style="padding:var(--space-2) var(--space-3);font-size:var(--fs-caption)">Excel</button>
+            <button class="btn btn--neutral" id="exportCsvBtn" style="padding:var(--space-2) var(--space-3);font-size:var(--fs-caption)">CSV</button>
+            <button class="btn btn--neutral" id="exportJsonBtn" style="padding:var(--space-2) var(--space-3);font-size:var(--fs-caption)">JSON</button>
+          </div>
+        </div>
+        <div class="setting-row" id="restoreRow">
+          <div>
+            <div class="setting-row__label">Backup / Restore</div>
+            <div class="setting-row__desc">Restore from a JSON backup (see Export → JSON)</div>
+          </div>
+          <label class="btn btn--neutral" style="padding:var(--space-2) var(--space-4);cursor:pointer">
+            Restore
+            <input type="file" id="restoreFileInput" accept="application/json" style="display:none" />
+          </label>
+        </div>
+        <div class="setting-row" id="rebuildRow">
+          <div>
+            <div class="setting-row__label">Rebuild Database</div>
+            <div class="setting-row__desc">Recomputes Dashboard, Analytics, and Ledger totals</div>
+          </div>
+          <button class="btn btn--neutral" id="rebuildBtn" style="padding:var(--space-2) var(--space-4)">Rebuild</button>
+        </div>
+        <div class="setting-row danger-row" id="resetRow">
+          <div>
+            <div class="setting-row__label">Reset Database</div>
+            <div class="setting-row__desc">Admin only. Deletes all expenses, ledger, wallets, plans.</div>
+          </div>
+          <button class="btn btn--neutral" id="resetBtn" style="padding:var(--space-2) var(--space-4);color:var(--accent-danger)">Reset</button>
+        </div>
+      </section>
+
+      <!-- Firebase status -->
+      <section class="settings-section card">
+        <h2>Firebase</h2>
+        <div class="setting-row">
+          <div class="setting-row__label">Realtime Status</div>
+          <div class="setting-row__value"><span class="status-dot" id="statusDot"></span><span id="statusText">—</span></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__label">Last Sync</div>
+          <div class="setting-row__value" id="lastSyncText">—</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row__label">Manual Sync</div>
+          <button class="btn btn--neutral" id="manualSyncBtn" style="padding:var(--space-2) var(--space-4)">Sync Now</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Setup Wizard -->
+<div class="popup-overlay" id="wizardOverlay">
+  <div class="popup-sheet" style="max-width:520px">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)">Import Excel</h3>
+    <div class="wizard-steps">
+      <div class="wizard-step-dot is-active" data-step="1"></div>
+      <div class="wizard-step-dot" data-step="2"></div>
+      <div class="wizard-step-dot" data-step="3"></div>
+      <div class="wizard-step-dot" data-step="4"></div>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div class="wizard-panel" id="wizardStep1">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone__icon">📤</div>
+        <div style="font-weight:600">Upload Excel File</div>
+        <div style="color:var(--text-muted);font-size:var(--fs-caption);margin-top:4px">Supports "Data" and "Ledger" sheets only</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" />
+      </div>
+      <ul class="checklist">
+        <li>✓ Validate data</li>
+        <li>✓ Check duplicates</li>
+        <li>✓ Show preview</li>
+        <li>✓ Confirm import</li>
+      </ul>
+    </div>
+
+    <!-- Step 2: Preview / Validation -->
+    <div class="wizard-panel" id="wizardStep2" style="display:none">
+      <p id="validationSummary" style="font-size:var(--fs-body);margin-bottom:var(--space-2)"></p>
+      <div style="max-height:280px;overflow-y:auto" class="validation-table-wrap">
+        <table class="validation-table">
+          <thead><tr><th>Date</th><th>Reason</th><th>Amount</th></tr></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+      <div id="issuesList" style="margin-top:var(--space-3);font-size:var(--fs-caption);color:var(--accent-warning)"></div>
+      <div class="action-row">
+        <button class="btn btn--neutral" id="wizardBackBtn">Back</button>
+        <button class="btn btn--primary" id="wizardImportBtn">Import Now</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Progress -->
+    <div class="wizard-panel" id="wizardStep3" style="display:none;text-align:center">
+      <p>Importing...</p>
+      <div class="progress-track"><div class="progress-fill" id="importProgressFill" style="width:0%"></div></div>
+      <p id="importProgressLabel" style="color:var(--text-muted);font-size:var(--fs-caption)">0%</p>
+    </div>
+
+    <!-- Step 4: Summary -->
+    <div class="wizard-panel" id="wizardStep4" style="display:none">
+      <div class="summary-stat-row"><span>Expenses imported</span><strong id="summaryExpenses">0</strong></div>
+      <div class="summary-stat-row"><span>Ledger entries imported</span><strong id="summaryLedger">0</strong></div>
+      <div class="summary-stat-row"><span>Rows skipped</span><strong id="summarySkipped">0</strong></div>
+      <div class="action-row">
+        <button class="btn btn--primary btn--block" id="wizardCloseBtn">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset confirm -->
+<div class="popup-overlay" id="resetOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="color:var(--accent-danger);margin-bottom:var(--space-2)">Reset Database</h3>
+    <p style="color:var(--text-muted);font-size:var(--fs-body);margin-bottom:var(--space-4)">This permanently deletes all expenses, ledger entries, cash counter history, and plans. Wallets and your login stay intact. Type <strong>RESET</strong> to confirm.</p>
+    <input class="field__control" id="resetConfirmInput" type="text" placeholder="Type RESET" style="margin-bottom:var(--space-4)" />
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelResetBtn">Cancel</button>
+      <button class="btn btn--primary" id="confirmResetBtn" style="background:var(--accent-danger)" disabled>Delete Everything</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../js/settings.js"></script>
+</body>
+</html>

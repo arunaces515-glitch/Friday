@@ -1,0 +1,158 @@
+/* ==========================================================================
+   BASE — resets, typography, global layout
+   ========================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--dur-slow) var(--ease-out);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+
+p, span, label, input, button, select, textarea { font-family: var(--font-body); }
+
+button {
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, select, textarea {
+  font-family: var(--font-body);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+input:focus-visible,
+button:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+a { color: inherit; text-decoration: none; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--shadow-dark) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--shadow-dark); border-radius: var(--radius-pill); }
+::-webkit-scrollbar-track { background: transparent; }
+
+.numeric { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---- App shell ---- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-5);
+  padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .app-main { padding: var(--space-6) var(--space-7); }
+}
+
+/* Floating sidebar sits on top via position:fixed, so app-main needs a
+   matching offset. --sidebar-w is updated by nav.js on expand/collapse. */
+@media (min-width: 1024px) {
+  .app-main {
+    margin-left: calc(var(--sidebar-w, 232px) + var(--nav-gap) * 2);
+    transition: margin-left var(--dur-base) var(--ease-out);
+  }
+}
+
+/* ---- Page transitions ----
+   Native cross-document View Transitions: browsers that support it get a
+   fast, fluid cross-fade with no flicker or white flash; everything else
+   falls back to a normal instant navigation (no-op, no error). The nav
+   itself is excluded via view-transition-name so it reads as a persistent
+   shared element instead of cross-fading with the page underneath it. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root) {
+  animation-name: page-fade-out;
+}
+::view-transition-new(root) {
+  animation-name: page-fade-in;
+}
+@keyframes page-fade-out {
+  to { opacity: 0; transform: translateY(6px) scale(0.99); }
+}
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(-6px) scale(1.01); }
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.container-centered {
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+/* ---- Mobile: hide standalone header logout (Settings page keeps its own Sign Out row) ---- */
+@media (max-width: 1023px) {
+  .header-logout { display: none; }
+}
+
+/* ---- Page-level premium header (used inside .page-header) ---- */
+.page-header .section-header__title {
+  font-size: var(--fs-h1);
+}
+.page-header .section-header__bar {
+  height: 1.5rem;
+  width: 5px;
+}

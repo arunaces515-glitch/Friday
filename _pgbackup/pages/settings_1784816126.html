@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+        <title>Settings — My Finance</title>
+        <link rel="stylesheet" href="../css/variables.css"/>
+        <link rel="stylesheet" href="../css/base.css"/>
+        <link rel="stylesheet" href="../css/components.css"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"/>
+        <link rel="stylesheet" href="../css/settings.css"/>
+        <link rel="stylesheet" href="../css/nav.css"/>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    </head>
+    <body>
+        <div class="app-shell">
+            <main class="app-main">
+                <div class="container-centered settings-container">
+                    <div class="page-header">
+                        <div class="section-header__title">
+                            <span class="section-header__bar"></span>Settings
+                        </div>
+                    </div>
+                    <!-- Account -->
+                    <section class="settings-section card">
+                        <h2>Account</h2>
+                        <div class="setting-row">
+                            <div>
+                                <div class="setting-row__label" id="acctName">—</div>
+                                <div class="setting-row__desc" id="acctRole">—</div>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-row__label">Change Password</div>
+                            <button class="btn btn--neutral" id="changePasswordBtn" style="padding:var(--space-2) var(--space-4)">Update</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <div class="setting-row__label">Logout</div>
+                                <div class="setting-row__desc">
+                                    Sign out of your account and return to the login screen.
+</div>
+                            </div>
+                            <button class="btn btn--neutral" id="logoutBtn" style="padding:var(--space-2) var(--space-4);color:var(--accent-danger)">
+                                Logout
+</button>
+                        </div>
+                        <!-- Logout intentionally lives only in the sidebar nav (every page) — see js/components/nav.js.
+             Do not re-add a logout control here; that was the duplicate-location bug. -->
+                    </section>
+                    <!-- Appearance -->
+                    <section class="settings-section card">
+                        <h2>Appearance</h2>
+                        <div class="setting-row">
+                            <div class="setting-row__left">
+                                <span class="setting-row__icon material-symbols-rounded">colors</span>
+                                <div>
+                                    <div class="setting-row__label">Theme</div>
+                                    <div class="setting-row__desc">
+                                        <p class="">Change Theme / Style</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="theme-pill-row">
+                                <button class="theme-pill" data-theme-choice="neumorphism" aria-pressed="true">
+                                    <span class="theme-pill__swatch theme-pill__swatch--neumorphism"></span>Neumorphism
+                                </button>
+                                <button class="theme-pill" data-theme-choice="glass" aria-pressed="false">
+                                    <span class="theme-pill__swatch theme-pill__swatch--glass"></span>Glass
+                                </button>
+                                <button class="theme-pill" data-theme-choice="dark" aria-pressed="false">
+                                    <span class="theme-pill__swatch theme-pill__swatch--dark"></span>Dark
+                                </button>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-row__left">
+                                <span class="setting-row__icon material-symbols-rounded">volume_up</span>
+                                <div>
+                                    <div class="setting-row__label">Sound</div>
+                                    <div class="setting-row__desc">Play sounds for success and error notifications</div>
+                                </div>
+                            </div>
+                            <button class="switch" id="soundToggle" role="switch" aria-checked="true"></button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-row__left">
+                                <span class="setting-row__icon material-symbols-rounded">vibration</span>
+                                <div>
+                                    <div class="setting-row__label">Vibration</div>
+                                    <div class="setting-row__desc">Vibrate for notifications and dialogs</div>
+                                </div>
+                            </div>
+                            <button class="switch" id="vibrationToggle" role="switch" aria-checked="true"></button>
+                        </div>
+                    </section>
+                    <!-- Data Management -->
+                    <section class="settings-section card">
+                        <h2>Data Management</h2>
+                        <div class="setting-row" id="importRow">
+                            <div>
+                                <div class="setting-row__label">Import Workbook</div>
+                                <div class="setting-row__desc">Upload Excel (Expense, Ledger, Activities, Plans) to add or update records</div>
+                            </div>
+                            <button class="btn btn--primary" id="openWizardBtn" style="padding: var(--space-2) var(--space-4); width: 80px;">Import</button>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <div class="setting-row__label">Export Workbook</div>
+                                <div class="setting-row__desc">Export Expenses, Ledger, Activities &amp; Plans as Excel</div>
+                                <div class="setting-row__desc" id="exportBackupHint" style="margin-top:4px"></div>
+                            </div>
+                            <button class="btn btn--primary" id="exportExcelBtn" style="padding: var(--space-2) var(--space-4); width: 80px;">
+                                <span class="material-symbols-rounded" style="font-size:18px;vertical-align:-4px;margin-right:4px">   file_download</span>
+                            </button>
+                        </div>
+                        <div class="setting-row" id="restoreRow">
+                            <div>
+                                <div class="setting-row__label">Restore from Backup</div>
+                                <div class="setting-row__desc">Restore a previously exported JSON backup (legacy format)</div>
+                            </div>
+                            <label class="btn btn--neutral" style="padding:var(--space-2) var(--space-4);cursor:pointer">
+                                Restore
+                                <input type="file" id="restoreFileInput" accept="application/json" style="display:none"/>
+                            </label>
+                        </div>
+                        <div class="setting-row" id="rebuildRow">
+                            <div>
+                                <div class="setting-row__label">Rebuild Database</div>
+                                <div class="setting-row__desc">Recomputes Dashboard, Analytics, and Ledger totals</div>
+                            </div>
+                            <button class="btn btn--neutral" id="rebuildBtn" style="padding:var(--space-2) var(--space-4)">Rebuild</button>
+                        </div>
+                        <div class="setting-row danger-row" id="resetRow">
+                            <div>
+                                <div class="setting-row__label">Reset Database</div>
+                                <div class="setting-row__desc">Admin only :  Deletes all expenses, ledger, wallets, plans.</div>
+                            </div>
+                            <button class="btn btn--neutral" id="resetBtn" style="padding: var(--space-2) var(--space-4); color: var(--accent-danger); width: 80px;">Reset</button>
+                        </div>
+                    </section>
+                    <!-- Firebase status -->
+                    <section class="settings-section card">
+                        <h2>Firebase</h2>
+                        <div class="setting-row">
+                            <div class="setting-row__label">Realtime Status</div>
+                            <div class="setting-row__value">
+                                <span class="status-dot" id="statusDot"></span>
+                                <span id="statusText">—</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-row__label">Last Sync</div>
+                            <div class="setting-row__value" id="lastSyncText">—</div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-row__label">Manual Sync</div>
+                            <button class="btn btn--neutral" id="manualSyncBtn" style="padding:var(--space-2) var(--space-4)">Sync Now</button>
+                        </div>
+                    </section>
+                    <!-- Activity History -->
+                    <section class="settings-section card activity-section is-collapsed" id="activitySection">
+                        <button type="button" class="activity-section__header" id="activityCollapseToggle" aria-expanded="false" aria-controls="activityBody">
+                            <h2>Activity History</h2>
+                            <span class="material-symbols-rounded activity-section__chevron">expand_less</span>
+                        </button>
+                        <div class="activity-body" id="activityBody">
+                            <div class="ledger-history-toolbar activity-toolbar" id="activityToolbar">
+                                <input class="field__control ledger-history-search" id="activitySearchInput" type="text" placeholder="Search activity…" aria-label="Search"/>
+                                <select id="activityDateFilter" class="field__control" aria-label="Date">
+                                    <option value="all">All Time</option>
+                                    <option value="today">Today</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="last7">Last 7 Days</option>
+                                    <option value="last30">Last 30 Days</option>
+                                    <option value="thisMonth">This Month</option>
+                                    <option value="prevMonth">Previous Month</option>
+                                </select>
+                                <select id="activityTypeFilter" class="field__control" aria-label="Activity Type">
+                                    <option value="all">All Types</option>
+                                    <option value="Login">Login</option>
+                                    <option value="Logout">Logout</option>
+                                    <option value="Expense">Expense</option>
+                                    <option value="Ledger">Ledger</option>
+                                    <option value="Planning">Planning</option>
+                                    <option value="Import">Import</option>
+                                    <option value="Export">Export</option>
+                                </select>
+                                <button type="button" class="btn btn--neutral lv-filter-btn" id="activityFilterToggle" title="Reset filters">
+                                    <span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">filter_alt_off</span>
+                                </button>
+                            </div>
+                            <div class="activity-bulkbar" id="activityBulkbar">
+                                <label class="activity-select-all">
+                                    <input type="checkbox" id="activitySelectAll"/>
+                                    <span id="activitySelectedCount">0 selected</span>
+                                </label>
+                                <div class="activity-bulkbar__actions">
+                                    <button class="btn btn--ghost" id="activityDeleteSelectedBtn" disabled>Delete Selected</button>
+                                    <button class="btn btn--danger" id="activityDeleteAllBtn">Delete All Activity</button>
+                                </div>
+                            </div>
+                            <div class="activity-list" id="activityList" role="list"></div>
+                            <div class="activity-empty" id="activityEmpty" hidden>
+                                <span class="material-symbols-rounded">history</span>
+                                <p>No activity matches your filters.</p>
+                            </div>
+                            <div class="activity-loadmore-wrap">
+                                <button class="btn btn--neutral btn--block" id="activityLoadMoreBtn" hidden>Load More</button>
+                                <p class="activity-loading" id="activityLoadingText" hidden>Loading…</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+        <!-- Setup Wizard -->
+        <div class="popup-overlay" id="wizardOverlay">
+            <div class="popup-sheet" style="max-width:520px">
+                <div class="popup-handle"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4)">
+                    <h3 style="margin-bottom:0">Import Excel</h3>
+                    <button class="btn btn--neutral btn--icon" id="wizardXBtn" aria-label="Close">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+                <div class="wizard-steps">
+                    <div class="wizard-step-dot is-active" data-step="1"></div>
+                    <div class="wizard-step-dot" data-step="2"></div>
+                    <div class="wizard-step-dot" data-step="3"></div>
+                    <div class="wizard-step-dot" data-step="4"></div>
+                </div>
+                <!-- Step 1: Upload -->
+                <div class="wizard-panel" id="wizardStep1">
+                    <div class="dropzone" id="dropzone">
+                        <div class="dropzone__icon">📤</div>
+                        <div style="font-weight:600">Upload Excel File</div>
+                        <div style="color:var(--text-muted);font-size:var(--fs-caption);margin-top:4px">Reads the Expense, Ledger, Activities &amp; Plans sheets — any can be missing, and updating existing rows is safe</div>
+                        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none"/>
+                    </div>
+                    <ul class="checklist">
+                        <li>✓ Validate data</li>
+                        <li>✓ Check duplicates</li>
+                        <li>✓ Show preview</li>
+                        <li>✓ Confirm import</li>
+                        <li>✓ Update existing records</li>
+                    </ul>
+                    <div class="action-row">
+                        <button class="btn btn--neutral btn--block" id="wizardCancelBtn1">Cancel</button>
+                    </div>
+                </div>
+                <!-- Step 2: Preview / Validation -->
+                <div class="wizard-panel" id="wizardStep2" style="display:none">
+                    <p id="validationSummary" style="font-size:var(--fs-body);margin-bottom:var(--space-2)"></p>
+                    <div style="max-height:280px;overflow-y:auto" class="validation-table-wrap">
+                        <table class="validation-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Reason</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="issuesList" style="margin-top:var(--space-3);font-size:var(--fs-caption);color:var(--accent-warning)"></div>
+                    <div class="action-row">
+                        <button class="btn btn--neutral" id="wizardCancelBtn2">Cancel</button>
+                        <button class="btn btn--neutral" id="wizardBackBtn">Back</button>
+                        <button class="btn btn--primary" id="wizardImportBtn">Import Now</button>
+                    </div>
+                </div>
+                <!-- Step 3: Progress -->
+                <div class="wizard-panel" id="wizardStep3" style="display:none;text-align:center">
+                    <p>Importing...</p>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="importProgressFill" style="width:0%"></div>
+                    </div>
+                    <p id="importProgressLabel" style="color:var(--text-muted);font-size:var(--fs-caption)">0%</p>
+                    <p style="color:var(--text-muted);font-size:var(--fs-caption);margin-top:var(--space-3)">Writing to your database — please don't close this.</p>
+                </div>
+                <!-- Step 4: Summary -->
+                <div class="wizard-panel" id="wizardStep4" style="display:none">
+                    <p style="font-size:var(--fs-body);margin-bottom:var(--space-2)">Import complete.</p>
+                    <div class="validation-table-wrap">
+                        <table class="validation-table">
+                            <thead>
+                                <tr>
+                                    <th>Sheet</th>
+                                    <th>Added</th>
+                                    <th>Updated</th>
+                                    <th>Skipped</th>
+                                    <th>Failed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="importSummaryBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="importSkippedList" style="margin-top:var(--space-3);font-size:var(--fs-caption);color:var(--text-muted)"></div>
+                    <div class="action-row">
+                        <button class="btn btn--primary btn--block" id="wizardCloseBtn">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Reset confirm -->
+        <div class="popup-overlay" id="resetOverlay">
+            <div class="popup-sheet">
+                <div class="popup-handle"></div>
+                <h3 style="color:var(--accent-danger);margin-bottom:var(--space-2)">Reset Database</h3>
+                <p style="color:var(--text-muted);font-size:var(--fs-body);margin-bottom:var(--space-4)">This permanently deletes all expenses, ledger entries, cash counter history, and plans. Wallets and your login stay intact. Type <strong>RESET</strong> to confirm.</p>
+                <input class="field__control" id="resetConfirmInput" type="text" placeholder="Type RESET" style="margin-bottom:var(--space-4)"/>
+                <div class="action-row">
+                    <button class="btn btn--neutral" id="cancelResetBtn">Cancel</button>
+                    <button class="btn btn--primary" id="confirmResetBtn" style="background:var(--accent-danger)" disabled>Delete Everything</button>
+                </div>
+            </div>
+        </div>
+        <script type="module" src="../js/settings.js"></script>
+    </body>
+</html>

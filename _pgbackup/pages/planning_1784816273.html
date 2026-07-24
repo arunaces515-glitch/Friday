@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Planning — My Finance</title>
+<link rel="stylesheet" href="../css/variables.css" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/components.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="../css/planning.css" />
+<link rel="stylesheet" href="../css/nav.css" />
+</head>
+<body>
+<div class="app-shell">
+  <main class="app-main">
+    <div class="container-centered planning-container">
+
+      <div class="page-header">
+        <div class="section-header__title"><span class="section-header__bar"></span>Planning</div>
+        <div style="display:flex;align-items:center;gap:var(--space-3)">
+          <select class="field__control" id="planFilter" aria-label="Whose plans" style="width:auto">
+            <option value="mine" selected>My Plans</option>
+            <option value="wife">Wife Plans</option>
+            <option value="all">All Plans</option>
+          </select>
+          <button class="btn btn--primary" id="addPlanBtn" style="padding:var(--space-3) var(--space-4)">+ Add</button>
+        </div>
+      </div>
+
+      <div class="planning-tabs" id="planningTabs" role="tablist" aria-label="Planning sections">
+        <button type="button" data-tab="calendar" aria-selected="true" role="tab">Calendar</button>
+        <button type="button" data-tab="bills" aria-selected="false" role="tab">Bills</button>
+        <button type="button" data-tab="goals" aria-selected="false" role="tab">Goals</button>
+        <button type="button" data-tab="future" aria-selected="false" role="tab">Future</button>
+        <button type="button" data-tab="budget" aria-selected="false" role="tab">Budget</button>
+        <button type="button" data-tab="reminders" aria-selected="false" role="tab">Reminders</button>
+        <button type="button" data-tab="notes" aria-selected="false" role="tab">Notes</button>
+      </div>
+
+      <!-- ============================= CALENDAR ============================= -->
+      <section class="planning-panel" data-panel="calendar">
+        <div class="planning-toolbar">
+          <div class="month-selector" style="margin-bottom:0">
+<button id="prevMonthBtn" class="month-nav-btn" aria-label="Previous month">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+</button> <span class="month-selector__label" id="monthLabel"></span>
+<button id="nextMonthBtn" class="month-nav-btn" aria-label="Next month">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+          </div>
+          <div class="mode-toggle">
+            <button id="modeOverlay" aria-selected="true">Expense Overlay</button>
+            <button id="modePlanning" aria-selected="false">Future Planning</button>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card calendar-card">
+            <div class="calendar-grid" id="weekdayRow"></div>
+            <div class="calendar-viewport" id="calendarViewport">
+              <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+          </div>
+
+          <div class="card calendar-detail-card" id="calendarDetailCard">
+            <h3 id="selectedDateLabel">Select a date</h3>
+            <div class="day-detail-list" id="dayDetailList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== BILLS ================================ -->
+      <section class="planning-panel" data-panel="bills" hidden>
+        <div class="planning-summary-row" id="billsSummary"></div>
+        <div class="card panel-scroll-card" style="margin-top:var(--space-4)">
+          <div class="panel-card__header">
+            <h3>Recurring Bills</h3>
+          </div>
+          <div class="bill-list panel-scroll-list" id="billList"></div>
+          <div class="empty-state" id="billsEmptyHint" hidden>
+            <div class="empty-state__icon"><span class="material-symbols-rounded">receipt_long</span></div>
+            <h3 class="empty-state__title">No bills yet</h3>
+            <p class="empty-state__desc">Add your recurring bills to get reminded and stay on track.</p>
+            <button type="button" class="btn btn--primary" id="emptyStateAddBillBtn">
+              <span class="material-symbols-rounded" style="font-size:1.1em">add</span> Add Recurring Bill
+            </button>
+            <div class="quick-template-grid" id="quickBillTemplates">
+              <button type="button" class="quick-template" data-quick-bill="Electricity"><span class="material-symbols-rounded">bolt</span>Electricity</button>
+              <button type="button" class="quick-template" data-quick-bill="Internet"><span class="material-symbols-rounded">wifi</span>Internet</button>
+              <button type="button" class="quick-template" data-quick-bill="Rent"><span class="material-symbols-rounded">home</span>Rent</button>
+              <button type="button" class="quick-template" data-quick-bill="EMI"><span class="material-symbols-rounded">account_balance</span>EMI</button>
+              <button type="button" class="quick-template" data-quick-bill="Insurance"><span class="material-symbols-rounded">shield</span>Insurance</button>
+              <button type="button" class="quick-template" data-quick-bill="Water"><span class="material-symbols-rounded">water_drop</span>Water</button>
+              <button type="button" class="quick-template" data-quick-bill="Mobile"><span class="material-symbols-rounded">smartphone</span>Mobile</button>
+              <button type="button" class="quick-template" data-quick-bill="Subscription"><span class="material-symbols-rounded">subscriptions</span>Subscription</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== GOALS ================================ -->
+      <section class="planning-panel" data-panel="goals" hidden>
+        <div class="goal-grid panel-scroll-list panel-scroll-list--grid" id="goalGrid"></div>
+        <div class="empty-state" id="goalsEmptyHint" hidden>
+          <div class="empty-state__icon empty-state__icon--accent"><span class="material-symbols-rounded">flag</span></div>
+          <h3 class="empty-state__title">No savings goals yet</h3>
+          <p class="empty-state__desc">Set a target and watch your progress grow.</p>
+        </div>
+      </section>
+
+      <!-- ============================== FUTURE =============================== -->
+      <section class="planning-panel" data-panel="future" hidden>
+        <div class="card" id="futureProjectionCard"></div>
+        <div class="card panel-scroll-card" style="margin-top:var(--space-4)">
+          <div class="panel-card__header">
+            <h3>Upcoming Timeline</h3>
+          </div>
+          <div class="timeline-list panel-scroll-list" id="futureTimelineList"></div>
+          <p class="empty-hint" id="futureEmptyHint" hidden>No future expenses planned yet.</p>
+        </div>
+      </section>
+
+      <!-- ============================== BUDGET ================================ -->
+      <section class="planning-panel" data-panel="budget" hidden>
+        <div class="planning-toolbar" style="justify-content:flex-start">
+          <div class="month-selector" style="margin-bottom:0">
+            <button id="budgetPrevMonthBtn" aria-label="Previous month">‹</button>
+            <span class="month-selector__label" id="budgetMonthLabel"></span>
+            <button id="budgetNextMonthBtn" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="budget-bar-wrap" id="budgetBarWrap"></div>
+        <div class="card" style="margin-top:var(--space-5)">
+          <h3 style="margin-bottom:var(--space-3)">Category Budgets</h3>
+          <div class="category-budget-list" id="categoryBudgetList"></div>
+        </div>
+      </section>
+
+      <!-- ============================= REMINDERS ============================== -->
+      <section class="planning-panel" data-panel="reminders" hidden>
+        <div class="card panel-scroll-card panel-scroll-card--reminder">
+          <div class="panel-card__header panel-card__header--sticky panel-card__header--danger">
+            <span class="material-symbols-rounded">error</span>
+            <h3>Overdue</h3>
+          </div>
+          <div class="day-detail-list panel-scroll-list panel-scroll-list--sm" id="reminderOverdueList"></div>
+          <p class="empty-hint" id="reminderOverdueEmpty" hidden>Nothing overdue.</p>
+        </div>
+        <div class="card panel-scroll-card panel-scroll-card--reminder" style="margin-top:var(--space-4)">
+          <div class="panel-card__header panel-card__header--sticky">
+            <span class="material-symbols-rounded">schedule</span>
+            <h3>Upcoming</h3>
+          </div>
+          <div class="day-detail-list panel-scroll-list panel-scroll-list--sm" id="reminderUpcomingList"></div>
+          <p class="empty-hint" id="reminderUpcomingEmpty" hidden>No upcoming reminders.</p>
+        </div>
+        <div class="collapsible card" style="margin-top:var(--space-4)" id="reminderDoneCollapsible">
+          <div class="collapsible__header">
+            <h3 style="margin:0">Completed</h3>
+            <span class="material-symbols-rounded collapsible__chevron">expand_more</span>
+          </div>
+          <div class="collapsible__body"><div style="padding-top:var(--space-3)">
+            <div class="day-detail-list panel-scroll-list panel-scroll-list--sm" id="reminderDoneList"></div>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- =============================== NOTES ================================ -->
+      <section class="planning-panel" data-panel="notes" hidden>
+        <div class="field" style="margin-bottom:var(--space-4)">
+          <input class="field__control" id="noteSearchInput" type="text" placeholder="Search notes…" />
+        </div>
+        <div class="note-grid panel-scroll-list panel-scroll-list--grid" id="noteGrid"></div>
+        <div class="empty-state" id="notesEmptyHint" hidden>
+          <div class="empty-state__icon empty-state__icon--accent"><span class="material-symbols-rounded">sticky_note_2</span></div>
+          <h3 class="empty-state__title">No notes yet</h3>
+          <p class="empty-state__desc">Jot down a quick thought — tap “+ Add” to write one.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Add / Edit Plan popup (Calendar + Future tabs) -->
+<div class="popup-overlay" id="planOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)" id="planPopupTitle">Add Plan</h3>
+
+    <label class="field__label" style="display:block;margin-bottom:var(--space-2)">Type</label>
+    <div class="type-select-row" id="typeSelectRow">
+      <button type="button" data-type="mandatory" aria-pressed="true">Mandatory</button>
+      <button type="button" data-type="optional" aria-pressed="false">Optional</button>
+      <button type="button" data-type="savings" aria-pressed="false">Savings</button>
+      <button type="button" data-type="reminder" aria-pressed="false">Reminder</button>
+    </div>
+
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Title</label>
+      <input class="field__control" id="planTitle" type="text" placeholder="e.g. Electricity Bill" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Date</label>
+      <input class="field__control" id="planDate" type="date" />
+    </div>
+    <div class="field" id="planAmountField" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Amount</label>
+      <input class="field__control numeric" id="planAmount" type="number" inputmode="decimal" placeholder="Optional for reminders" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-5)">
+      <label class="field__label">Note (optional)</label>
+      <input class="field__control" id="planNote" type="text" />
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelPlanBtn">Cancel</button>
+      <button class="btn btn--primary" id="savePlanBtn">Save Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Bill popup -->
+<div class="popup-overlay" id="billOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)" id="billPopupTitle">Add Bill</h3>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Bill Name</label>
+      <input class="field__control" id="billTitle" type="text" placeholder="e.g. Internet" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Amount</label>
+      <input class="field__control numeric" id="billAmount" type="number" inputmode="decimal" placeholder="e.g. 999" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Due Day of Month</label>
+      <input class="field__control numeric" id="billDueDay" type="number" min="1" max="31" placeholder="1–31" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-5)">
+      <label class="field__label">Note (optional)</label>
+      <input class="field__control" id="billNote" type="text" />
+    </div>
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelBillBtn">Cancel</button>
+      <button class="btn btn--primary" id="saveBillBtn">Save Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Goal popup -->
+<div class="popup-overlay" id="goalOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)" id="goalPopupTitle">Add Goal</h3>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Goal Name</label>
+      <input class="field__control" id="goalTitle" type="text" placeholder="e.g. Emergency Fund" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Target Amount</label>
+      <input class="field__control numeric" id="goalTarget" type="number" inputmode="decimal" placeholder="e.g. 100000" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Current Amount</label>
+      <input class="field__control numeric" id="goalCurrent" type="number" inputmode="decimal" placeholder="e.g. 25000" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Target Date (optional)</label>
+      <input class="field__control" id="goalDeadline" type="date" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-5)">
+      <label class="field__label">Note (optional)</label>
+      <input class="field__control" id="goalNote" type="text" />
+    </div>
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelGoalBtn">Cancel</button>
+      <button class="btn btn--primary" id="saveGoalBtn">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Note popup -->
+<div class="popup-overlay" id="noteOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-4)" id="notePopupTitle">Add Note</h3>
+    <div class="field" style="margin-bottom:var(--space-3)">
+      <label class="field__label">Title</label>
+      <input class="field__control" id="noteTitle" type="text" placeholder="e.g. Loan repayment plan" />
+    </div>
+    <div class="field" style="margin-bottom:var(--space-5)">
+      <label class="field__label">Note</label>
+      <textarea class="field__control" id="noteContent" rows="6" style="resize:vertical" placeholder="Write your note…"></textarea>
+    </div>
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelNoteBtn">Cancel</button>
+      <button class="btn btn--primary" id="saveNoteBtn">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../js/planning.js"></script>
+</body>
+</html>

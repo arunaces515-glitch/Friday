@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// ==========================================================================
+// FIRESTORE SECURITY RULES
+// Two roles: admin (full access) and wife (expense entry + her own Planning
+// data only — see the /plans rule below for the exact scope).
+// Deploy with: firebase deploy --only firestore:rules
+// ==========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && role() == "admin";
+    }
+
+    function isWife() {
+      return isSignedIn() && role() == "wife";
+    }
+
+    // Users can read their own profile only. Role changes are console-only
+    // (no client write path) so a compromised session can't self-promote.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Expenses: Admin has full control. Wife can create and read, but never
+    // update or delete — matches "Expense Entry Only" from the spec.
+    // createdBy is normally the writer's own uid; the Excel-import wizard
+    // (Admin-only, see settings.js) tags rows with the literal string
+    // "import" instead so imported vs. manually-entered rows stay
+    // distinguishable — that marker is only accepted from an Admin session.
+    match /expenses/{expenseId} {
+      allow read: if isAdmin() || isWife();
+      allow create: if (isAdmin() || isWife())
+                    && request.resource.data.amount is number
+                    && request.resource.data.amount > 0
+                    && request.resource.data.category is string
+                    && request.resource.data.date is string
+                    && (request.resource.data.createdBy == request.auth.uid
+                        || (request.resource.data.createdBy == "import" && isAdmin()));
+      allow update, delete: if isAdmin();
+    }
+
+    // Ledger, Cash Counter, Wallets: Admin only. Wife's login never renders
+    // these pages, and rules back that up server-side.
+    match /ledger/{date} {
+      allow read, write: if isAdmin();
+    }
+
+    match /cashCounter/{date} {
+      allow read, write: if isAdmin();
+    }
+
+    match /wallets/{walletId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Plans: Admin has full access to everything. Wife may read, create,
+    // update, and delete ONLY the plans she created herself (createdBy ==
+    // her own uid) — that's what powers her own Bills/Goals/Future
+    // Expenses/Reminders/Notes/Calendar entries in Planning. She can never
+    // read or touch a plan Admin created. Wife's queries must filter by
+    // createdBy themselves (see firestore-plans.js) — Firestore rejects an
+    // entire list query if any candidate document in it wouldn't pass this
+    // rule, so an unfiltered query from her session would simply fail
+    // outright rather than silently return only her own plans.
+    match /plans/{planId} {
+      allow read: if isAdmin() || (isWife() && resource.data.createdBy == request.auth.uid);
+      allow create: if isAdmin()
+                    || (isWife() && request.resource.data.createdBy == request.auth.uid);
+      allow update, delete: if isAdmin()
+                    || (isWife() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // Activity log: append-only. Both roles can create an entry (so Wife's
+    // own expense adds/edits/deletes get logged too), but only Admin can
+    // read the timeline back — it also surfaces Ledger/Wallet/Settings
+    // events Wife has no access to anywhere else in the app. No update or
+    // delete path: history isn't editable after the fact.
+    match /activity/{eventId} {
+      allow read: if isAdmin();
+      allow create: if (isAdmin() || isWife())
+                    && request.resource.data.type is string
+                    && request.resource.data.actor == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Shared app config (theme, vibration, last-sync/last-import status) —
+    // ONE doc for the whole app, not per-user (see firestore-settings.js's
+    // header comment). The doc id is the fixed string "appConfig", so a
+    // per-uid rule can never match it — that was silently breaking every
+    // read/write here, including the import-summary write that runs right
+    // after a successful import (misreporting it as failed when it threw).
+    match /settings/appConfig {
+      allow read, write: if isSignedIn();
+    }
+
+    // First-run setup marker. setup.js reads this BEFORE anyone is
+    // authenticated (to decide whether to show the wizard at all), so read
+    // must be public — the doc holds only a timestamp, nothing sensitive.
+    // Create is allowed once, by whichever session is active when the
+    // wizard finishes (that's the freshly-created Wife account — see
+    // setup.js), and only while the doc doesn't exist yet, so setup can't
+    // be re-triggered or the flag tampered with afterward.
+    match /meta/setup {
+      allow read: if true;
+      allow create: if isSignedIn() && !exists(/databases/$(database)/documents/meta/setup);
+      allow update, delete: if false;
+    }
+
+    // Default deny — anything not explicitly matched above is blocked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
